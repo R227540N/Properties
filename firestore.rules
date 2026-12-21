@@ -1,0 +1,47 @@
+rules_version = '2';
+
+// Paste this into Firebase console → Firestore Database → Rules, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Homes on the site. Add a key here when you add a home to nookwell.js.
+    function isHome(h) {
+      return h in ['courtyard', 'garden', 'riverside'];
+    }
+    function signedIn() {
+      return request.auth != null;
+    }
+    // Document id must be "<home>_<uid>", so each person has at most one.
+    function ownDoc(id) {
+      return signedIn()
+        && request.resource.data.uid == request.auth.uid
+        && isHome(request.resource.data.home)
+        && id == request.resource.data.home + '_' + request.auth.uid
+        && request.resource.data.at == request.time;
+    }
+
+    // Likes: anyone can read (to count); only the owner can add/remove theirs.
+    match /likes/{id} {
+      allow read: if true;
+      allow create: if ownDoc(id)
+        && request.resource.data.keys().hasOnly(['home', 'uid', 'at']);
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Ratings: 1–5 stars, one per person per home; they can change or remove it.
+    match /ratings/{id} {
+      allow read: if true;
+      allow create, update: if ownDoc(id)
+        && request.resource.data.keys().hasOnly(['home', 'uid', 'stars', 'at'])
+        && request.resource.data.stars is int
+        && request.resource.data.stars >= 1
+        && request.resource.data.stars <= 5;
+      allow delete: if signedIn() && resource.data.uid == request.auth.uid;
+    }
+
+    // Everything else is locked.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -62,7 +62,7 @@
           prevent: (node) =>
             node.closest?.(".scroll-rail") ||
             node.closest?.("textarea,input,[contenteditable=true]") ||
-            (!wrapper && node.closest?.("#mobile-menu, #property-dialog, #agency-dialog")),
+            (!wrapper && node.closest?.("#mobile-menu, #property-dialog, #agency-dialog, #auth-dialog")),
         }),
       );
     } catch {
@@ -524,8 +524,7 @@
   };
   let type = "all",
     area = "all",
-    agency = "all",
-    saved = new Set();
+    agency = "all";
   // Agencies come from agencies.js. Map each home to the agency listing it.
   const agencies = Array.isArray(window.AGENCIES) ? window.AGENCIES : [];
   const agencyOfHome = {};
@@ -534,11 +533,6 @@
   );
   const homeKeyOf = (card) =>
     card.querySelector("h3 [data-property]")?.dataset.property;
-  try {
-    const value = JSON.parse(localStorage.getItem("nookwell-saved") || "[]");
-    if (Array.isArray(value))
-      saved = new Set(value.filter((key) => Object.hasOwn(homes, key)));
-  } catch {}
   const cards = [...document.querySelectorAll(".property-card")];
   function filterHomes() {
     let count = 0;
@@ -601,32 +595,10 @@
       filterHomes();
     }),
   );
-  function renderSaved() {
-    document.querySelectorAll("[data-save]").forEach((button) => {
-      const key = button.dataset.save,
-        has = saved.has(key);
-      button.hidden = false;
-      button.setAttribute("aria-pressed", String(has));
-      button.setAttribute(
-        "aria-label",
-        `${has ? "Unsave" : "Save"} ${homes[key].title}`,
-      );
-    });
-  }
-  renderSaved();
-  document.querySelectorAll("[data-save]").forEach((button) =>
-    button.addEventListener("click", () => {
-      const key = button.dataset.save;
-      if (saved.has(key)) saved.delete(key);
-      else saved.add(key);
-      try {
-        localStorage.setItem("nookwell-saved", JSON.stringify([...saved]));
-      } catch {}
-      renderSaved();
-      document.getElementById("save-status").textContent =
-        `${homes[key].title} ${saved.has(key) ? "saved in this browser" : "removed from saved homes"}.`;
-    }),
-  );
+  // Hearts (likes) and star ratings are handled by account.js (Firebase).
+  document
+    .querySelectorAll("[data-save]")
+    .forEach((button) => (button.hidden = false));
   // "Find agent": a searchable directory of agencies. Picking one shows
   // only that agency's homes; Buy / Rent still work on top of it.
   const agencyDialog = document.getElementById("agency-dialog"),
@@ -770,51 +742,13 @@
     by.textContent = `Listed by ${item.name}`;
     address.after(by);
   });
-  // Star ratings (out of 5). Stored only in this visitor's browser.
-  let ratings = {};
-  try {
-    const value = JSON.parse(localStorage.getItem("nookwell-ratings") || "{}");
-    if (value && typeof value === "object") ratings = value;
-  } catch {}
-  const starPath =
-    "M12 2.8l2.8 5.8 6.3.9-4.6 4.4 1.1 6.3L12 17.2l-5.6 3 1.1-6.3L2.9 9.5l6.3-.9z";
-  cards.forEach((card) => {
-    const link = card.querySelector("h3 [data-property]"),
-      address = card.querySelector(".address");
-    if (!link || !address) return;
-    const key = link.dataset.property;
-    const group = document.createElement("fieldset");
-    group.className = "home-rating";
-    let html = `<legend class="sr-only">Rate ${homes[key]?.title || "this home"} out of 5</legend><span class="stars">`;
-    for (let n = 1; n <= 5; n++)
-      html += `<input type="radio" class="sr-only" name="rate-${key}" id="rate-${key}-${n}" value="${n}"><label for="rate-${key}-${n}" title="${n} out of 5"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${starPath}"/></svg><span class="sr-only">${n} star${n > 1 ? "s" : ""}</span></label>`;
-    html += `</span><span class="rating-text" aria-live="polite"></span>`;
-    group.innerHTML = html;
-    (card.querySelector(".listed-by") || address).after(group);
-    const text = group.querySelector(".rating-text"),
-      inputs = [...group.querySelectorAll("input")];
-    function show() {
-      const value = Number(ratings[key]) || 0;
-      inputs.forEach((input) => {
-        input.checked = Number(input.value) === value;
-        input.nextElementSibling.classList.toggle(
-          "is-on",
-          Number(input.value) <= value,
-        );
-      });
-      text.textContent = value ? `You rated ${value} / 5` : "Rate this home";
-    }
-    inputs.forEach((input) =>
-      input.addEventListener("change", () => {
-        ratings[key] = Number(input.value);
-        try {
-          localStorage.setItem("nookwell-ratings", JSON.stringify(ratings));
-        } catch {}
-        show();
-      }),
-    );
-    show();
-  });
+  // Small helpers shared with account.js.
+  window.siteUI = {
+    lock: lockBackground,
+    unlock: unlockBackground,
+    focus: focusTarget,
+    homes,
+  };
   const dialog = document.getElementById("property-dialog"),
     dialogScroll = document.getElementById("dialog-scroll");
   let activeHome,

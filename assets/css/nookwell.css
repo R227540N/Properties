@@ -2311,3 +2311,195 @@ span.agency-chip {
     aspect-ratio: 43 / 18;
   }
 }
+
+/* Accounts: header button, sign-in dialog, like counts */
+.account-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 15px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.account-button[hidden] {
+  display: none;
+}
+.account-button svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+.account-button:hover,
+.account-button.is-signed-in {
+  border-color: var(--violet);
+  color: var(--violet);
+}
+.menu-open .header-actions > .account-button {
+  visibility: hidden;
+}
+@media (max-width: 640px) {
+  .account-button {
+    padding: 0 11px;
+  }
+  .account-button:not(.is-signed-in) .account-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+}
+.auth-dialog {
+  width: min(440px, calc(100% - 32px));
+}
+.auth-top h2 {
+  font-size: 26px;
+  margin: 0;
+}
+.auth-body {
+  padding: 4px 26px 26px;
+}
+.auth-reason {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.auth-google {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--ink);
+  font: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}
+.auth-google:hover {
+  border-color: var(--ink);
+}
+.auth-google svg {
+  width: 20px;
+  height: 20px;
+}
+.auth-or {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0;
+  color: var(--muted);
+  font-size: 13px;
+}
+.auth-or::before,
+.auth-or::after {
+  content: "";
+  flex: 1;
+  border-top: 1px solid var(--line);
+}
+.auth-form {
+  display: grid;
+  gap: 12px;
+}
+.auth-form label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.auth-form label[hidden] {
+  display: none;
+}
+.auth-form input {
+  font: inherit;
+  font-size: 16px;
+  padding: 11px 13px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--ink);
+}
+.auth-form input:focus {
+  outline: 2px solid var(--violet);
+  outline-offset: 0;
+  border-color: var(--violet);
+}
+.auth-error {
+  margin: 0;
+  min-height: 1em;
+  font-size: 14px;
+  color: #b4233c;
+}
+.auth-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 14px 0 0;
+}
+.auth-links button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 14px;
+  color: var(--violet);
+  cursor: pointer;
+}
+.auth-links button:hover {
+  text-decoration: underline;
+}
+.auth-links button[hidden] {
+  display: none;
+}
+#auth-signed-in p {
+  margin: 0 0 16px;
+}
+.auth-dialog button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.save-home {
+  cursor: pointer;
+}
+.like-count {
+  position: absolute;
+  right: -4px;
+  bottom: -6px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 10px;
+  background: var(--violet);
+  color: #fff;
+  font-size: 12px;
+  line-height: 20px;
+  text-align: center;
+}
+.like-count[hidden] {
+  display: none;
+}
+.home-rating label.is-avg {
+  color: #f6d27a;
+}
+.account-label {
+  max-width: 110px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 640px) {
+  .account-label {
+    max-width: 70px;
+  }
+}
