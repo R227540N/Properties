@@ -483,7 +483,7 @@
       }
     }
   });
-  // Listing data stays local. Replace these sample entries with your own homes.
+  // Listing data stays local. Add, edit or remove homes here.
   const homes = {
     courtyard: {
       title: "The courtyard house",
@@ -493,7 +493,7 @@
       type: "For sale",
       image: "assets/img/hero.webp",
       alt: "Modern courtyard home with garden and open glass walls",
-      specs: ["3 bedrooms", "2 bathrooms", "1,850 sq ft"],
+      specs: ["3 bedrooms", "2 bathrooms", "172 m²"],
       description:
         "Big windows, quiet corners and a courtyard that brings the outside in. An open-plan ground floor makes room for slow mornings, dinner with friends and everything in between.",
     },
@@ -505,7 +505,7 @@
       type: "For sale",
       image: "assets/img/garden-home.webp",
       alt: "Detached residential home surrounded by a front lawn and garden",
-      specs: ["4 bedrooms", "2 bathrooms", "2,100 sq ft"],
+      specs: ["4 bedrooms", "2 bathrooms", "195 m²"],
       description:
         "A welcoming place with space to grow. Four comfortable bedrooms, a generous garden and everyday essentials a little closer to home. A fresh start with familiar comforts.",
     },
@@ -517,7 +517,7 @@
       type: "To rent",
       image: "assets/img/courtyard.webp",
       alt: "Bright contemporary home with glass walls and landscaped outdoor space",
-      specs: ["2 bedrooms", "2 bathrooms", "1,240 sq ft"],
+      specs: ["2 bedrooms", "2 bathrooms", "115 m²"],
       description:
         "Clean lines, soft daylight and a place to pause. This two-bedroom rental pairs easy everyday living with room to breathe. A considered starting point for your next chapter.",
     },
@@ -561,7 +561,7 @@
         ),
       );
     document.getElementById("result-count").textContent =
-      `${count} sample ${count === 1 ? "home" : "homes"} to explore`;
+      `${count} ${count === 1 ? "home" : "homes"} available`;
     const chosen = agencies.find((item) => item.id === agency);
     document.getElementById("agency-active").hidden = !chosen;
     if (chosen)
