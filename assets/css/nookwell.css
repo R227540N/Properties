@@ -509,6 +509,67 @@ textarea {
 .location-filters button:hover {
   border-color: #bcb4e5;
 }
+.location-filters > button {
+  flex: none;
+}
+/* Neighborhood names scroll right-to-left in a continuous loop. */
+.location-filters {
+  flex: 0 1 auto;
+  min-width: 0;
+  margin-left: auto;
+  justify-content: end;
+  flex-wrap: nowrap;
+  align-items: center;
+}
+.location-marquee {
+  flex: 0 1 380px;
+  width: 380px;
+  min-width: 0;
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 28px,
+    #000 calc(100% - 28px),
+    transparent
+  );
+  mask-image: linear-gradient(
+    90deg,
+    transparent,
+    #000 28px,
+    #000 calc(100% - 28px),
+    transparent
+  );
+}
+.location-track {
+  display: flex;
+  width: max-content;
+}
+.location-track button {
+  flex: none;
+  white-space: nowrap;
+  margin-right: 7px;
+}
+.location-marquee.is-running .location-track {
+  animation: location-scroll var(--marquee-duration, 20s) linear infinite;
+}
+.location-marquee:hover .location-track,
+.location-marquee:focus-within .location-track {
+  animation-play-state: paused;
+}
+@keyframes location-scroll {
+  to {
+    transform: translateX(-50%);
+  }
+}
+/* Keep the locations moving even when the system asks for reduced motion
+   (the site-wide rule further down would otherwise freeze them). */
+@media (prefers-reduced-motion: reduce) {
+  .location-marquee.is-running .location-track {
+    animation-duration: var(--marquee-duration, 20s) !important;
+    animation-iteration-count: infinite !important;
+  }
+}
 .result-count {
   font-size: 14px;
   color: var(--muted);
@@ -1004,30 +1065,33 @@ textarea {
 .enquiry-form > .button {
   width: 100%;
 }
-.draft-result {
+.form-trap {
+  position: absolute;
+  left: -9999px;
+  opacity: 0;
+  pointer-events: none;
+}
+.enquiry-form > .button:disabled {
+  opacity: 0.7;
+  cursor: progress;
+}
+.form-result {
   margin-top: 24px;
   padding-top: 22px;
   border-top: 1px solid var(--line);
+  outline: none;
 }
-.draft-result h3 {
+.form-result h3 {
   font-size: 22px;
+  color: var(--violet-dark);
 }
-.draft-result p {
+.form-result.is-error h3 {
+  color: #b3261e;
+}
+.form-result p {
   font-size: 14px;
   color: var(--muted);
-  margin: 10px 0;
-}
-.draft-result textarea {
-  font-size: 14px;
-}
-.draft-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 28px;
-  margin-top: 12px;
-}
-.draft-actions .text-action {
-  font-size: 14px;
+  margin: 10px 0 0;
 }
 .site-footer {
   background: #fff;
@@ -1743,10 +1807,13 @@ textarea {
     white-space: nowrap;
   }
   .location-filters {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
     gap: 7px;
     width: 100%;
+  }
+  .location-marquee {
+    flex: 1 1 auto;
+    width: auto;
   }
   .location-filters button {
     padding: 7px 10px;
@@ -1891,9 +1958,6 @@ textarea {
   }
   .form-note {
     font-size: 12px;
-  }
-  .draft-actions {
-    gap: 8px 18px;
   }
   .site-footer {
     padding-top: 40px;

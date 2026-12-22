@@ -577,12 +577,51 @@
       filterHomes();
     }),
   );
-  document.querySelectorAll("[data-area][aria-pressed]").forEach((button) =>
-    button.addEventListener("click", () => {
-      area = button.dataset.area;
-      filterHomes();
-    }),
-  );
+  // Neighborhood filters: the area buttons scroll right-to-left in a loop.
+  // The original set is repeated until it fills the strip, then the whole run
+  // is doubled so the track can slide by exactly half and start again unseen.
+  const locationFilters = document.querySelector(".location-filters");
+  const marquee = locationFilters?.querySelector(".location-marquee");
+  const track = marquee?.querySelector(".location-track");
+  if (track) {
+    const originals = [...track.children];
+    const cloneSet = () =>
+      originals.map((button) => {
+        const copy = button.cloneNode(true);
+        copy.dataset.clone = "";
+        copy.tabIndex = -1;
+        copy.setAttribute("aria-hidden", "true");
+        return copy;
+      });
+    let lastWidth = -1;
+    const fillTrack = () => {
+      const width = marquee.clientWidth;
+      if (!width || width === lastWidth) return;
+      lastWidth = width;
+      track.querySelectorAll("[data-clone]").forEach((node) => node.remove());
+      const setWidth = track.getBoundingClientRect().width;
+      if (!setWidth) return;
+      const sets = Math.max(1, Math.ceil(width / setWidth));
+      for (let i = 1; i < sets * 2; i++) track.append(...cloneSet());
+      // Constant reading speed (px per second), however many locations there are.
+      track.style.setProperty("--marquee-duration", `${(setWidth * sets) / 45}s`);
+      marquee.classList.add("is-running");
+    };
+    fillTrack();
+    document.fonts?.ready.then(() => {
+      lastWidth = -1;
+      fillTrack();
+    });
+    if ("ResizeObserver" in window)
+      new ResizeObserver(fillTrack).observe(marquee);
+    else addEventListener("resize", fillTrack);
+  }
+  locationFilters?.addEventListener("click", (event) => {
+    const button = event.target.closest("[data-area]");
+    if (!button) return;
+    area = button.dataset.area;
+    filterHomes();
+  });
   document.getElementById("reset-filters").addEventListener("click", () => {
     type = area = agency = "all";
     filterHomes();
@@ -875,28 +914,73 @@
       });
       return;
     }
-    const draft = `Name: ${name}\nEmail: ${email}\n\n${message}`;
-    document.getElementById("draft-text").value = draft;
-    document.getElementById("open-email").href =
-      `mailto:hello@nookwell.example?subject=${encodeURIComponent("A new home enquiry from " + name)}&body=${encodeURIComponent(draft)}`;
-    document.getElementById("draft-result").hidden = false;
-    document.getElementById("copy-status").textContent = "";
-    focusTarget(document.getElementById("draft-result"));
+    sendEnquiry(data, name, email, message);
+  });
+
+  // Sends the enquiry to your inbox through Web3Forms (web3forms.com).
+  const submitButton = document.getElementById("enquiry-submit");
+  const submitLabel = submitButton.querySelector(".button-label");
+  const result = document.getElementById("form-result");
+  function showResult(ok, title, text) {
+    result.classList.toggle("is-error", !ok);
+    result.setAttribute("role", ok ? "status" : "alert");
+    document.getElementById("form-result-title").textContent = title;
+    document.getElementById("form-result-text").textContent = text;
+    result.hidden = false;
+    focusTarget(result);
     pageBar?.update();
-  });
-  document.getElementById("copy-draft").addEventListener("click", async () => {
-    const field = document.getElementById("draft-text");
-    try {
-      await navigator.clipboard.writeText(field.value);
-      document.getElementById("copy-status").textContent =
-        "Draft copied. Nothing has been sent.";
-    } catch {
-      field.focus();
-      field.select();
-      document.getElementById("copy-status").textContent =
-        "Select and copy the draft above with your keyboard.";
+  }
+  async function sendEnquiry(data, name, email, message) {
+    const accessKey = String(data.get("access_key") || "");
+    if (!accessKey || accessKey.startsWith("YOUR_")) {
+      showResult(
+        false,
+        "The form isn't connected yet.",
+        "Add your Web3Forms access key to index.html to start receiving enquiries.",
+      );
+      return;
     }
-  });
+    if (data.get("botcheck")) return; // Spam bot ticked the hidden box.
+    submitButton.disabled = true;
+    submitLabel.textContent = "Sending…";
+    result.hidden = true;
+    try {
+      const response = await fetch(form.action, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
+        body: JSON.stringify({
+          access_key: accessKey,
+          subject: `New enquiry from ${name}`,
+          from_name: data.get("from_name"),
+          name,
+          email,
+          message,
+        }),
+      });
+      const reply = await response.json().catch(() => ({}));
+      if (!response.ok || !reply.success)
+        throw new Error(reply.message || `HTTP ${response.status}`);
+      form.reset();
+      showResult(
+        true,
+        `Thank you, ${name.split(" ")[0]}.`,
+        `Your enquiry is on its way. We'll reply to ${email} soon.`,
+      );
+    } catch (error) {
+      console.error("Enquiry failed:", error);
+      showResult(
+        false,
+        "Sorry, your enquiry didn't send.",
+        "Please check your connection and try again in a moment.",
+      );
+    } finally {
+      submitButton.disabled = false;
+      submitLabel.textContent = "Send my enquiry";
+    }
+  }
   const header = document.getElementById("site-header");
   function headerState() {
     header.classList.toggle("is-scrolled", window.scrollY > 12);
